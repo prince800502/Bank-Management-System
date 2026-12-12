@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Treasure Private Bank | Python Backend</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: #070B14;
+      color: #F8FAFC;
+      overflow-x: hidden;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+
+    /* Ambient animated background glow */
+    .bg-orb {
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(110px);
+      z-index: -1;
+      opacity: 0.25;
+      animation: floatOrb 12s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+    @keyframes floatOrb {
+      0% { transform: translate(0px, 0px) scale(1); }
+      100% { transform: translate(40px, -30px) scale(1.12); }
+    }
+
+    /* Glassmorphism with smooth hover */
+    .glass {
+      background: rgba(15, 23, 42, 0.68);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    .glass:hover {
+      border-color: rgba(250, 204, 21, 0.22);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Premium Treasure Gold Card with Shimmer */
+    .gold-card {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #1E293B 0%, #0F172A 55%, #271E0A 100%);
+      border: 1px solid rgba(250, 204, 21, 0.38);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      animation: popIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .gold-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(250, 204, 21, 0.14), transparent);
+      transform: skewX(-25deg);
+      animation: shimmer 4.5s infinite;
+    }
+    @keyframes shimmer {
+      0% { left: -120%; }
+      55%, 100% { left: 160%; }
+    }
+
+    /* Tab & Toast Entry Animations */
+    .animate-panel {
+      animation: fadeSlideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    @keyframes popIn {
+      from {
+        opacity: 0;
+        transform: scale(0.96) translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    /* Sidebar Button Animations */
+    .nav-btn {
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .nav-btn:hover {
+      transform: translateX(4px);
+    }
+    .nav-btn.active {
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.2), rgba(16, 185, 129, 0.04));
+      border-left: 3px solid #F59E0B;
+      color: #FCD34D;
+      transform: translateX(4px);
+    }
+
+    /* Button Press & Glow */
+    .btn-action {
+      transition: transform 0.2s ease, box-shadow 0.25s ease, opacity 0.2s ease;
+    }
+    .btn-action:hover {
+      transform: translateY(-2px);
+    }
+    .btn-action:active {
+      transform: scale(0.98);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col md:flex-row">
+
+  <!-- Ambient Glow Orbs -->
+  <div class="bg-orb w-96 h-96 bg-amber-500 top-[-80px] left-[15%]"></div>
+  <div class="bg-orb w-80 h-80 bg-emerald-500 bottom-[-60px] right-[10%]" style="animation-delay: -5s;"></div>
+
+  <!-- Sidebar -->
+  <aside class="w-full md:w-72 glass border-r border-slate-800/80 p-6 flex flex-col justify-between z-10">
+    <div>
+      <div class="flex items-center gap-3 mb-8">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-amber-500 via-yellow-400 to-emerald-400 flex items-center justify-center text-slate-950 font-extrabold text-xl shadow-lg shadow-amber-500/25 transition-transform duration-300 hover:rotate-6">
+          T
+        </div>
+        <div>
+          <h1 class="font-bold text-lg tracking-tight text-white">TREASURE BANK</h1>
+          <p class="text-xs text-amber-400 mono">Python + data.json</p>
+        </div>
+      </div>
+
+      <nav class="space-y-1.5" id="navMenu">
+        <button onclick="switchTab('create', this)" class="nav-btn active w-full text-left px-4 py-3 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800/50">
+          01. Create Account
+        </button>
+        <button onclick="switchTab('deposit', this)" class="nav-btn w-full text-left px-4 py-3 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800/50">
+          02. Deposit Money
+        </button>
+        <button onclick="switchTab('withdraw', this)" class="nav-btn w-full text-left px-4 py-3 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800/50">
+          03. Withdraw Money
+        </button>
+        <button onclick="switchTab('details', this)" class="nav-btn w-full text-left px-4 py-3 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800/50">
+          04. View Account Details
+        </button>
+        <button onclick="switchTab('update', this)" class="nav-btn w-full text-left px-4 py-3 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800/50">
+          05. Update Details
+        </button>
+        <button onclick="switchTab('delete', this)" class="nav-btn w-full text-left px-4 py-3 rounded-lg text-sm font-medium text-rose-300 hover:bg-rose-950/30">
+          06. Delete Account
+        </button>
+      </nav>
+    </div>
+
+    <div class="mt-8 p-4 rounded-xl bg-slate-900/80 border border-slate-800 text-xs text-slate-400">
+      <div class="flex items-center gap-2 text-emerald-400 font-semibold mb-1">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+        Live Python Server
+      </div>
+      All changes save directly to <code class="text-slate-200">data.json</code> via Flask API.
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 p-6 md:p-12 max-w-4xl mx-auto w-full">
+    <!-- Notification Banner -->
+    <div id="toast" class="hidden mb-6 p-4 rounded-xl border text-sm font-medium animate-panel"></div>
+
+    <!-- TAB 1: CREATE ACCOUNT -->
+    <section id="tab-create" class="tab-panel animate-panel">
+      <h2 class="text-2xl font-bold text-white mb-1">Open a Treasure Vault Account</h2>
+      <p class="text-slate-400 text-sm mb-6">Generates a 7-character Account ID in Python and stores it in <code>data.json</code>.</p>
+
+      <form onsubmit="handleCreate(event)" class="glass p-6 md:p-8 rounded-2xl space-y-5">
+        <div class="grid md:grid-cols-2 gap-5">
+          <div>
+            <label class="block text-xs uppercase tracking-wider text-slate-400 mb-2">Full Name</label>
+            <input id="c-name" type="text" required placeholder="e.g. Aarav Sharma" class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 text-white focus:border-amber-400 focus:outline-none transition" />
+          </div>
+          <div>
+            <label class="block text-xs uppercase tracking-wider text-slate-400 mb-2">Age (18+)</label>
+            <input id="c-age" type="number" min="1" required placeholder="24" class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 text-white focus:border-amber-400 focus:outline-none transition" />
+          </div>
+        </div>
+        <div class="grid md:grid-cols-2 gap-5">
+          <div>
+            <label class="block text-xs uppercase tracking-wider text-slate-400 mb-2">Email Address</label>
+            <input id="c-email" type="email" required placeholder="aarav@example.com" class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 text-white focus:border-amber-400 focus:outline-none transition" />
+          </div>
+          <div>
+            <label class="block text-xs uppercase tracking-wider text-slate-400 mb-2">4-Digit Security PIN</label>
+            <input id="c-pin" type="password" maxlength="4" required placeholder="••••" class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 text-white mono focus:border-amber-400 focus:outline-none transition" />
+          </div>
+        </div>
+        <button type="submit" class="btn-action w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-400 to-emerald-400 text-slate-950 font-bold shadow-lg shadow-amber-500/20">
+          Create Treasure Account
+        </button>
+      </form>
+
+      <!-- Created Card Preview -->
+      <div id="created-card" class="hidden mt-6 gold-card p-6 rounded-2xl">
+        <p class="text-xs uppercase tracking-widest text-amber-400 mb-1">Account Issued — Save Your ID</p>
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p class="text-slate-400 text-xs">Account Number</p>
+            <p id="issued-acc" class="text-3xl font-bold mono text-white tracking-wider"></p>
+          </div>
+          <div class="text-right">
+            <p class="text-slate-400 text-xs">Account Holder</p>
+            <p id="issued-name" class="text-lg font-semibold text-amber-300"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: DEPOSIT -->
+    <section id="tab-deposit" class="tab-panel hidden">
+      <h2 class="text-2xl font-bold text-white mb-1">Deposit Funds</h2>
+      <p class="text-slate-400 text-sm mb-6">Maximum single deposit limit: ₹10,000.</p>
+      <form onsubmit="handleTransaction(event, '/api/deposit', 'd')" class="glass p-6 md:p-8 rounded-2xl space-y-5">
+        <div class="grid md:grid-cols-2 gap-5">
+          <div>
+            <label class="block text-xs uppercase tracking-wider text-slate-400 mb-2">Account Number</label>
+            <input id="d-acc" type="text" required placeholder="e.g. aB3@9xZ" class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 text-white mono focus:border-emerald-400 focus:outline-none transition" />
+          </div>
+          <div>
+            <label class="block text-xs uppercase tracking-wider text-slate-400 mb-2">4-Digit PIN</label>
+            <input id="d-pin" type="password" maxlength="4" required placeholder="••••" class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 text-white mono focus:border-emerald-400 focus:outline-none transition" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs uppercase tracking-wider text-slate-400 mb-2">Deposit Amount (₹1 – ₹10,000)</label>
+          <input id="d-amount" type="number" step="0.01" min="1" max="10000" required placeholder="500.00" class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 text-white mono text-lg focus:border-emerald-400 focus:outline-none transition" />
+        </div>
+        <button type="submit" class="btn-action w-full py-3.5 rounded-xl bg-emerald-500 text-slate-950 font-bold hover:bg-emerald-400 shadow-lg shadow-emerald-500/20">
+          Confirm Deposit (₹)
+        </button>
+      </form>
+    </section>
+
+    <!-- TAB 3: WITHDRAW -->
+    <section id="tab-withdraw" class="tab-panel hidden">
+      <h2 class="text-2xl font-bold text-white mb-1">Withdraw Funds</h2>
+      <p class="text-slate-400 text-sm mb-6">Instant balance verification against your Python database.</p>
+      <form onsubmit="handleTransaction(event, '/api/withdraw', 'w')" class="glass p-6 md:p-8 rounded-2xl space-y-5">
+        <div class="grid md:grid-cols-2 gap-5">
+          <div>
+            <label class="block text-xs uppercase tracking-wider text-slate-400 mb-2">Account Number</label>
+            <input id="w-acc" type="text" required placeholder="e.g. aB3@9xZ" class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 text-white mono focus:border-amber-400 focus:outline-none transition" />
+          </div>
+          <div>
+            <label class="block text-xs uppercase tracking-wider text-slate-400 mb-2">4-Digit PIN</label>
+            <input id="w-pin" type="password" maxlength="4" required placeholder="••••" class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 text-white mono focus:border-amber-400 focus:outline-none transition" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs uppercase tracking-wider text-slate-400 mb-2">Withdrawal Amount (₹)</label>
+          <input id="w-amount" type="number" step="0.01" min="1" required placeholder="200.00" class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 text-white mono text-lg focus:border-amber-400 focus:outline-none transition" />
+        </div>
+        <button type="submit" class="btn-action w-full py-3.5 rounded-xl bg-amber-400 text-slate-950 font-bold hover:bg-amber-300 shadow-lg shadow-amber-500/20">
+          Withdraw Funds (₹)
+        </button>
+      </form>
+    </section>
+
+    <!-- TAB 4: VIEW DETAILS -->
+    <section id="tab-details" class="tab-panel hidden">
+      <h2 class="text-2xl font-bold text-white mb-1">Account Statement & Card</h2>
+      <p class="text-slate-400 text-sm mb-6">Authenticate with your Account Number and PIN.</p>
+      <form onsubmit="handleDetails(event)" class="glass p-6 md:p-8 rounded-2xl space-y-5">
+        <div class="grid md:grid-cols-2 gap-5">
+          <div>
+            <label class="block text-xs uppercase tracking-wider text-slate-400 mb-2">Account Number</label>
+            <input id="v-acc" type="text" required class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 text-white mono focus:border-indigo-400 focus:outline-none transition" />
+          </div>
+          <div>
+            <label class="block text-xs uppercase tracking-wider text-slate-400 mb-2">4-Digit PIN</label>
+            <input id="v-pin" type="password" maxlength="4" required class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 text-white mono focus:border-indigo-400 focus:outline-none transition" />
+          </div>
+        </div>
+        <button type="submit" class="btn-action w-full py-3.5 rounded-xl bg-indigo-500 text-white font-bold hover:bg-indigo-400 shadow-lg shadow-indigo-500/20">
+          Fetch Account Profile
+        </button>
+      </form>
+
+      <div id="profile-view" class="hidden mt-6 gold-card p-6 md:p-8 rounded-2xl space-y-6">
+        <div class="flex justify-between items-start">
+          <div>
+            <p class="text-xs uppercase tracking-widest text-amber-400">Treasure Platinum Vault</p>
+            <h3 id="p-name" class="text-2xl font-bold text-white mt-1"></h3>
+            <p id="p-email" class="text-sm text-slate-400"></p>
+          </div>
+          <div class="text-right">
+            <p class="text-xs text-slate-400">Available Balance</p>
+            <p id="p-balance" class="text-3xl font-bold text-emerald-400 mono"></p>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-4 pt-4 border-t border-slate-700/60 text-sm">
+          <div>
+            <span class="text-slate-400 block text-xs">Account Number</span>
+            <span id="p-acc" class="mono font-semibold text-white"></span>
+          </div>
+          <div>
+            <span class="text-slate-400 block text-xs">Registered Age</span>
+            <span id="p-age" class="font-semibold text-white"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: UPDATE DETAILS -->
+    <section id="tab-update" class="tab-panel hidden">
+      <h2 class="text-2xl font-bold text-white mb-1">Update Account Details</h2>
+      <p class="text-slate-400 text-sm mb-6">Age, Account Number, and Balance are locked. Leave optional fields blank to keep them unchanged.</p>
+      <form onsubmit="handleUpdate(event)" class="glass p-6 md:p-8 rounded-2xl space-y-5">
+        <div class="grid md:grid-cols-2 gap-5">
+          <div>
+            <label class="block text-xs uppercase tracking-wider text-slate-400 mb-2">Current Account Number</label>
+            <input id="u-acc" type="text" required class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 text-white mono focus:border-sky-400 focus:outline-none transition" />
+          </div>
+          <div>
+            <label class="block text-xs uppercase tracking-wider text-slate-400 mb-2">Current PIN</label>
+            <input id="u-pin" type="password" maxlength="4" required class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 text-white mono focus:border-sky-400 focus:outline-none transition" />
+          </div>
+        </div>
+        <hr class="border-slate-800" />
+        <div class="grid md:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs text-slate-400 mb-2">New Name (Optional)</label>
+            <input id="u-new-name" type="text" placeholder="Leave blank to skip" class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 text-white focus:border-sky-400 focus:outline-none transition" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-2">New Email (Optional)</label>
+            <input id="u-new-email" type="email" placeholder="Leave blank to skip" class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 text-white focus:border-sky-400 focus:outline-none transition" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-2">New 4-Digit PIN (Optional)</label>
+            <input id="u-new-pin" type="password" maxlength="4" placeholder="Leave blank to skip" class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 text-white mono focus:border-sky-400 focus:outline-none transition" />
+          </div>
+        </div>
+        <button type="submit" class="btn-action w-full py-3.5 rounded-xl bg-sky-500 text-slate-950 font-bold hover:bg-sky-400 shadow-lg shadow-sky-500/20">
+          Save Updated Details
+        </button>
+      </form>
+    </section>
+
+    <!-- TAB 6: DELETE ACCOUNT -->
+    <section id="tab-delete" class="tab-panel hidden">
+      <h2 class="text-2xl font-bold text-rose-400 mb-1">Close & Delete Account</h2>
+      <p class="text-slate-400 text-sm mb-6">Permanently removes your record from <code>data.json</code>.</p>
+      <form onsubmit="handleDelete(event)" class="glass p-6 md:p-8 rounded-2xl border border-rose-500/30 space-y-5">
+        <div class="grid md:grid-cols-2 gap-5">
+          <div>
+            <label class="block text-xs uppercase tracking-wider text-slate-400 mb-2">Account Number</label>
+            <input id="del-acc" type="text" required class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 text-white mono focus:border-rose-400 focus:outline-none transition" />
+          </div>
+          <div>
+            <label class="block text-xs uppercase tracking-wider text-slate-400 mb-2">4-Digit PIN</label>
+            <input id="del-pin" type="password" maxlength="4" required class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 text-white mono focus:border-rose-400 focus:outline-none transition" />
+          </div>
+        </div>
+        <label class="flex items-center gap-3 text-sm text-slate-300 cursor-pointer">
+          <input id="del-confirm" type="checkbox" required class="w-4 h-4 accent-rose-500" />
+          I confirm I want to permanently delete this Treasure Bank account.
+        </label>
+        <button type="submit" class="btn-action w-full py-3.5 rounded-xl bg-rose-600 text-white font-bold hover:bg-rose-500 shadow-lg shadow-rose-600/20">
+          Permanently Delete Account
+        </button>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    function showToast(msg, ok) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.className = `mb-6 p-4 rounded-xl border text-sm font-medium animate-panel ${
+        ok
+          ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-300"
+          : "bg-rose-500/15 border-rose-500/40 text-rose-300"
+      }`;
+      t.classList.remove("hidden");
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab-panel").forEach(p => {
+        p.classList.add("hidden");
+        p.classList.remove("animate-panel");
+      });
+      const activePanel = document.getElementById("tab-" + name);
+      activePanel.classList.remove("hidden");
+      void activePanel.offsetWidth; // trigger reflow so animation replays smoothly
+      activePanel.classList.add("animate-panel");
+
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("toast").classList.add("hidden");
+    }
+
+    async function postJSON(url, body) {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      return res.json();
+    }
+
+    async function handleCreate(e) {
+      e.preventDefault();
+      const res = await postJSON("/api/create", {
+        name: document.getElementById("c-name").value,
+        age: document.getElementById("c-age").value,
+        email: document.getElementById("c-email").value,
+        pin: document.getElementById("c-pin").value,
+      });
+      if (res.success) {
+        showToast("Treasure Bank account created successfully and saved to data.json!", true);
+        document.getElementById("issued-acc").textContent = res.data["AccountNo."];
+        document.getElementById("issued-name").textContent = res.data["Name"];
+        const card = document.getElementById("created-card");
+        card.classList.remove("hidden");
+        e.target.reset();
+      } else {
+        showToast(res.message, false);
+      }
+    }
+
+    async function handleTransaction(e, endpoint, prefix) {
+      e.preventDefault();
+      const res = await postJSON(endpoint, {
+        acc: document.getElementById(`${prefix}-acc`).value,
+        pin: document.getElementById(`${prefix}-pin`).value,
+        amount: document.getElementById(`${prefix}-amount`).value,
+      });
+      showToast(res.message, res.success);
+      if (res.success) document.getElementById(`${prefix}-amount`).value = "";
+    }
+
+    async function handleDetails(e) {
+      e.preventDefault();
+      const res = await postJSON("/api/details", {
+        acc: document.getElementById("v-acc").value,
+        pin: document.getElementById("v-pin").value,
+      });
+      if (res.success) {
+        document.getElementById("toast").classList.add("hidden");
+        document.getElementById("p-name").textContent = res.data["Name"];
+        document.getElementById("p-email").textContent = res.data["Email"];
+        document.getElementById("p-balance").textContent = `₹${Number(res.data["Balance"]).toLocaleString("en-IN", { minimumFractionDigits: 2 })}`;
+        document.getElementById("p-acc").textContent = res.data["AccountNo."];
+        document.getElementById("p-age").textContent = `${res.data["Age"]} yrs`;
+        document.getElementById("profile-view").classList.remove("hidden");
+      } else {
+        document.getElementById("profile-view").classList.add("hidden");
+        showToast(res.message, false);
+      }
+    }
+
+    async function handleUpdate(e) {
+      e.preventDefault();
+      const res = await postJSON("/api/update", {
+        acc: document.getElementById("u-acc").value,
+        pin: document.getElementById("u-pin").value,
+        new_name: document.getElementById("u-new-name").value,
+        new_email: document.getElementById("u-new-email").value,
+        new_pin: document.getElementById("u-new-pin").value,
+      });
+      showToast(res.message, res.success);
+    }
+
+    async function handleDelete(e) {
+      e.preventDefault();
+      const res = await postJSON("/api/delete", {
+        acc: document.getElementById("del-acc").value,
+        pin: document.getElementById("del-pin").value,
+      });
+      showToast(res.message, res.success);
+      if (res.success) e.target.reset();
+    }
+  </script>
+</body>
+</html>
